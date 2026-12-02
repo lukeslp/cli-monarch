@@ -233,9 +233,7 @@ async def call_tool(name: str, arguments: Any) -> List[TextContent]:
                         "spent": b["spent"],
                         "remaining": b["remaining"],
                         "percentage": (
-                            (b["spent"] / b["budgeted"]) * 100
-                            if b["budgeted"]
-                            else 0
+                            (b["spent"] / b["budgeted"]) * 100 if b["budgeted"] else 0
                         ),
                     }
                 )

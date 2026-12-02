@@ -3,12 +3,11 @@
 Monarch Money MCP Server
 
 Provides MCP tools for querying financial data from Monarch Money.
-Allows Claude to directly access accounts, transactions, budgets, and insights.
+Exposes accounts, transactions, budgets, cashflow, and spending summaries.
 """
 
 import asyncio
 import json
-import sys
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
@@ -18,9 +17,9 @@ from mcp.server.stdio import stdio_server
 from mcp.types import Tool, TextContent
 
 # Monarch Money imports
-sys.path.insert(0, "/home/coolhand/shared/tools/monarchmoney")
 from monarchmoney.monarchmoney import MonarchMoney
 from monarchmoney.logger import logger
+from monarchmoney.responses import budget_rows
 
 # Initialize MCP server
 app = Server("monarch-money")
@@ -222,20 +221,20 @@ async def call_tool(name: str, arguments: Any) -> List[TextContent]:
 
         elif name == "get_budgets":
             budgets_data = await mm.get_budgets()
-            budgets = budgets_data.get("budgets", [])
+            budgets = budget_rows(budgets_data)
 
             # Format for readability
             result = []
             for b in budgets:
                 result.append(
                     {
-                        "category": b.get("category", {}).get("name"),
-                        "budgeted": b.get("amount", 0),
-                        "spent": b.get("spent", 0),
-                        "remaining": b.get("amount", 0) - b.get("spent", 0),
+                        "category": b["category"],
+                        "budgeted": b["budgeted"],
+                        "spent": b["spent"],
+                        "remaining": b["remaining"],
                         "percentage": (
-                            (b.get("spent", 0) / b.get("amount", 1)) * 100
-                            if b.get("amount")
+                            (b["spent"] / b["budgeted"]) * 100
+                            if b["budgeted"]
                             else 0
                         ),
                     }
@@ -253,7 +252,9 @@ async def call_tool(name: str, arguments: Any) -> List[TextContent]:
             if not end_date:
                 end_date = datetime.now().strftime("%Y-%m-%d")
 
-            cashflow_data = await mm.get_cashflow_summary(start_date, end_date)
+            cashflow_data = await mm.get_cashflow_summary(
+                start_date=start_date, end_date=end_date
+            )
 
             return [TextContent(type="text", text=json.dumps(cashflow_data, indent=2))]
 

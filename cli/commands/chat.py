@@ -1,20 +1,17 @@
 """Interactive chat mode with financial context."""
 
 import asyncio
-import sys
-import os
 import click
 from rich.console import Console
 from rich.panel import Panel
 from rich.markdown import Markdown
 from rich.prompt import Prompt
 
-# Add shared library to path
-sys.path.insert(0, os.path.expanduser("~/shared"))
+# Experimental integration; the provider module is not bundled.
 
 try:
     from llm_providers import get_provider, Message
-except ImportError:  # pragma: no cover - optional host-local dependency
+except ImportError:  # pragma: no cover - optional dependency
     get_provider = None
     Message = None
 from monarchmoney.logger import logger
@@ -27,6 +24,12 @@ console = Console()
 @click.option("--model", "-m", help="Specific model to use")
 def chat(provider, model):
     """Start an interactive chat session with financial context."""
+
+    if get_provider is None or Message is None:
+        raise click.ClickException(
+            "Chat requires the unbundled llm_providers module. "
+            "This integration is unavailable in a standalone install."
+        )
 
     async def run_chat():
         from monarchmoney.monarchmoney import MonarchMoney

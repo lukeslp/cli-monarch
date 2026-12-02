@@ -7,10 +7,10 @@ install:
 	pip install .
 
 twine:
-	twine upload dist/monarchmoney*
+	twine upload dist/cli_monarch*
 
 uninstall:
-	pip uninstall monarchmoney
+	pip uninstall cli-monarch
 
 clean:
-	rm -fR build dist monarchmoney.egg-info monarchmoney/__pycache__ *.json
+	rm -fR build dist cli_monarch.egg-info monarchmoney/__pycache__

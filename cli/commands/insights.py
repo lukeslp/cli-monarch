@@ -1,22 +1,20 @@
 """LLM-powered financial insights and analysis."""
 
 import asyncio
-import sys
-import os
 import click
 from rich.console import Console
 from rich.panel import Panel
 from rich.markdown import Markdown
 from rich.progress import Progress, SpinnerColumn, TextColumn
 
-# Optional local shared LLM helpers (not required for core mm/monarch CLI).
-sys.path.insert(0, os.path.expanduser("~/shared"))
+# Experimental integration; the provider module is not bundled.
 try:
     from llm_providers import get_provider, Message
-except ImportError:  # pragma: no cover - optional host-local dependency
+except ImportError:  # pragma: no cover - optional dependency
     get_provider = None
     Message = None
 from monarchmoney.logger import logger
+from monarchmoney.responses import budget_rows, cashflow_totals
 
 console = Console()
 
@@ -40,10 +38,10 @@ def ask_question(question, provider, model):
     """Ask a natural language question about your finances."""
 
     if get_provider is None or Message is None:
-        console.print(
-            "[red]llm_providers not installed.[/red] Insights need the local shared LLM helpers."
+        raise click.ClickException(
+            "Insights require the unbundled llm_providers module. "
+            "This integration is unavailable in a standalone install."
         )
-        raise SystemExit(1)
 
     async def process_question():
         from monarchmoney.monarchmoney import MonarchMoney
@@ -128,6 +126,12 @@ def ask_question(question, provider, model):
 def analyze_spending(provider):
     """Get a comprehensive spending analysis."""
 
+    if get_provider is None or Message is None:
+        raise click.ClickException(
+            "Insights require the unbundled llm_providers module. "
+            "This integration is unavailable in a standalone install."
+        )
+
     async def do_analysis():
         from monarchmoney.monarchmoney import MonarchMoney
 
@@ -209,7 +213,7 @@ def _build_financial_context(accounts, transactions, budgets, cashflow):
 
     # Cashflow summary
     if cashflow:
-        summary = cashflow.get("summary", {})
+        summary = cashflow_totals(cashflow)
         context_parts.append(f"Monthly Summary:")
         context_parts.append(f"  Income: ${summary.get('sumIncome', 0):,.2f}")
         context_parts.append(f"  Expenses: ${abs(summary.get('sumExpense', 0)):,.2f}")
@@ -219,12 +223,12 @@ def _build_financial_context(accounts, transactions, budgets, cashflow):
         context_parts.append("")
 
     # Budget data
-    if budgets and "monthlyBudgetData" in budgets:
+    if budgets:
         context_parts.append("Budgets:")
-        for budget in budgets["monthlyBudgetData"][:10]:  # Top 10
-            category = budget.get("category", {}).get("name", "Unknown")
-            budgeted = budget.get("budgetAmount", 0)
-            spent = abs(budget.get("spentAmount", 0))
+        for budget in budget_rows(budgets)[:10]:
+            category = budget["category"]
+            budgeted = budget["budgeted"]
+            spent = budget["spent"]
             context_parts.append(
                 f"  {category}: Budgeted ${budgeted:.2f}, Spent ${spent:.2f}"
             )

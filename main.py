@@ -95,4 +95,5 @@ def main() -> None:
     print(expense_category_groups)
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -50,7 +50,7 @@ Run `mm login` first to save a session. The client also provides `interactive_lo
 
 The local stdio server exposes account, transaction, budget, cashflow, spending summary, and net worth tools. See [MCP setup](MCP_README.md) for configuration and testing.
 
-HTTP/SSE transport is unsupported. The old HTTP entry points exit with a setup message, and there is no HTTP service to install.
+For HTTP management commands and transport limits, see [HTTP setup](HTTP_SERVER_QUICKSTART.md).
 
 ## Current limits
 

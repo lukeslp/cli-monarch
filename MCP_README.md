@@ -45,6 +45,6 @@ This runs a stdio subprocess test with MCP initialization, discovery of all seve
 
 The server's tools query Monarch using a saved session. Live calls need network access. The budget tool displays current-month category amounts; group and flexible-expense totals are not expanded into rows. A connected MCP client can read the returned financial data. The server uses the same `~/.mm/` session and logging directory as the CLI.
 
-HTTP/SSE transport is unsupported. The former wrapper did not route MCP messages, so its entry points now exit instead of reporting a healthy service. There is no supported systemd or remote HTTP deployment.
+I use stdio for MCP queries. The HTTP wrapper has management commands and a health endpoint, but it does not route MCP messages. See [HTTP setup](HTTP_SERVER_QUICKSTART.md) for its commands and limits.
 
 For CLI usage, Python examples, and upstream attribution, see [README](README.md). MIT; see [LICENSE](LICENSE).

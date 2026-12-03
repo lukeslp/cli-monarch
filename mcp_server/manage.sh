@@ -92,8 +92,7 @@ case "$command" in
         echo "✅ Health check: $HEALTH"
 
         echo ""
-        echo "✅ All tests passed!"
-        echo "   Your MCP server is ready for Claude Desktop"
+        echo "✅ Health check passed"
         ;;
 
     *)

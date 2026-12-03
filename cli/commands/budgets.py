@@ -8,6 +8,7 @@ from rich.table import Table
 from rich.progress import Progress, SpinnerColumn, TextColumn
 
 from monarchmoney.logger import logger
+from monarchmoney.responses import budget_rows, cashflow_totals
 
 console = Console()
 
@@ -48,11 +49,12 @@ def show_budgets(output_json):
                 table.add_column("Remaining", justify="right", style="green")
                 table.add_column("Status", style="magenta")
 
-                for budget in budgets_data.get("monthlyBudgetData", []):
-                    category_name = budget.get("category", {}).get("name", "Unknown")
-                    budgeted = budget.get("budgetAmount", 0)
-                    spent = abs(budget.get("spentAmount", 0))
-                    remaining = budgeted - spent
+                rows = budget_rows(budgets_data)
+                for budget in rows:
+                    category_name = budget["category"]
+                    budgeted = budget["budgeted"]
+                    spent = budget["spent"]
+                    remaining = budget["remaining"]
                     pct = (spent / budgeted * 100) if budgeted > 0 else 0
 
                     # Status indicator
@@ -72,9 +74,7 @@ def show_budgets(output_json):
                     )
 
                 console.print(table)
-                logger.info(
-                    f"Displayed {len(budgets_data.get('monthlyBudgetData', []))} budget categories"
-                )
+                logger.info(f"Displayed {len(rows)} budget categories")
 
         except Exception as e:
             console.print(f"[bold red]Error:[/bold red] {str(e)}")
@@ -97,7 +97,7 @@ def budget_summary():
             await mm.login(use_saved_session=True)
             cashflow = await mm.get_cashflow_summary()
 
-            summary = cashflow.get("summary", {})
+            summary = cashflow_totals(cashflow)
             total_income = summary.get("sumIncome", 0)
             total_expenses = abs(summary.get("sumExpense", 0))
             savings = total_income - total_expenses

@@ -58,7 +58,7 @@ mm = "cli.main:cli"
 monarch = "cli.main:cli"
 
 [tool.setuptools]
-packages = ["monarchmoney", "cli", "cli.commands"]
+packages = ["monarchmoney", "cli", "cli.commands", "mcp_server"]
 include-package-data = true
 zip-safe = false
 

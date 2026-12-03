@@ -1,7 +1,7 @@
 """
 Main CLI entry point for Monarch Money.
 
-Provides a beautiful command-line interface for managing finances with LLM-powered insights.
+Commands for accounts, transactions, budgets, and experimental LLM integrations.
 """
 
 import asyncio
@@ -10,6 +10,7 @@ from rich.console import Console
 from rich.table import Table
 
 from monarchmoney.logger import logger
+from monarchmoney import __version__
 from cli.commands.transactions import transactions
 from cli.commands.budgets import budgets
 from cli.commands.insights import insights
@@ -19,15 +20,14 @@ console = Console()
 
 
 @click.group()
-@click.version_option(version="1.0.0", prog_name="mm")
+@click.version_option(version=__version__, prog_name="mm")
 @click.option("--verbose", "-v", is_flag=True, help="Verbose output")
 @click.pass_context
 def cli(ctx, verbose):
     """
-    Monarch Money CLI - Manage your finances with AI assistance.
+    Monarch Money CLI - View accounts, transactions, and budgets.
 
-    A command-line tool for interacting with Monarch Money, featuring natural language
-    queries, budget analysis, and LLM-powered financial insights.
+    Insights and chat are experimental and require an unbundled provider module.
     """
     ctx.ensure_object(dict)
     ctx.obj["VERBOSE"] = verbose
